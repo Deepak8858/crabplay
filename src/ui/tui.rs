@@ -64,12 +64,7 @@ fn event_loop<B: ratatui::backend::Backend>(
                     list_state.select(Some(state.selected));
                 }
                 KeyCode::Enter => {
-                    if let Some(track) = state.current() {
-                        let path = track.path.clone();
-                        if player.load_and_play(&path).is_ok() {
-                            state.player_state = PlayerState::Playing;
-                        }
-                    }
+                    play_current(state, player);
                 }
                 KeyCode::Char(' ') => {
                     player.toggle_pause();
@@ -82,22 +77,12 @@ fn event_loop<B: ratatui::backend::Backend>(
                 KeyCode::Char('n') => {
                     state.next();
                     list_state.select(Some(state.selected));
-                    if let Some(track) = state.current() {
-                        let path = track.path.clone();
-                        if player.load_and_play(&path).is_ok() {
-                            state.player_state = PlayerState::Playing;
-                        }
-                    }
+                    play_current(state, player);
                 }
                 KeyCode::Char('p') => {
                     state.prev();
                     list_state.select(Some(state.selected));
-                    if let Some(track) = state.current() {
-                        let path = track.path.clone();
-                        if player.load_and_play(&path).is_ok() {
-                            state.player_state = PlayerState::Playing;
-                        }
-                    }
+                    play_current(state, player);
                 }
                 _ => {}
             }
@@ -110,6 +95,15 @@ fn event_loop<B: ratatui::backend::Backend>(
     }
 
     Ok(())
+}
+
+fn play_current(state: &mut AppState, player: &Player) {
+    if let Some(track) = state.current() {
+        let path = track.path.clone();
+        if player.load_and_play(&path).is_ok() {
+            state.player_state = PlayerState::Playing;
+        }
+    }
 }
 
 fn draw(f: &mut ratatui::Frame, state: &AppState, list_state: &mut ListState) {
