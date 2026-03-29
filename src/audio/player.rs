@@ -28,7 +28,7 @@ impl Player {
     pub fn load_and_play(&self, path: &Path) -> Result<(), AppError> {
         let file = BufReader::new(File::open(path)?);
         let source = Decoder::new(file).map_err(|e| AppError::Audio(e.to_string()))?;
-        let sink = self.sink.lock().unwrap();
+        let sink = self.sink.lock().unwrap_or_else(|e| e.into_inner());
         sink.stop();
         sink.append(source);
         sink.play();
@@ -36,7 +36,7 @@ impl Player {
     }
 
     pub fn toggle_pause(&self) {
-        let sink = self.sink.lock().unwrap();
+        let sink = self.sink.lock().unwrap_or_else(|e| e.into_inner());
         if sink.is_paused() {
             sink.play();
         } else {
@@ -45,14 +45,17 @@ impl Player {
     }
 
     pub fn is_paused(&self) -> bool {
-        self.sink.lock().unwrap().is_paused()
+        self.sink
+            .lock()
+            .unwrap_or_else(|e| e.into_inner())
+            .is_paused()
     }
 
     pub fn is_empty(&self) -> bool {
-        self.sink.lock().unwrap().empty()
+        self.sink.lock().unwrap_or_else(|e| e.into_inner()).empty()
     }
 
     pub fn stop(&self) {
-        self.sink.lock().unwrap().stop();
+        self.sink.lock().unwrap_or_else(|e| e.into_inner()).stop();
     }
 }
